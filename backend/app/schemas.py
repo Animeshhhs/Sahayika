@@ -36,3 +36,22 @@ class HealthResponse(BaseModel):
     status: str
     database: str
     live_uwin_enabled: bool
+
+
+class ExtensionCommandRequest(BaseModel):
+    """Typed order sent by the ANM from the extension chat panel."""
+
+    message: str = Field(min_length=1, max_length=500)
+    session_id: str | None = None
+    page_state: str | None = None
+
+
+class AgentResponse(BaseModel):
+    """Consistent JSON contract shared across web, extension, and backend."""
+
+    session_id: str
+    status: str
+    reply: str
+    toolsUsed: list[str]
+    data: dict
+    suggestedActions: list[str]
