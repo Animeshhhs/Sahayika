@@ -15,6 +15,7 @@ from app.auth import (
     require_role,
     verify_password,
 )
+from app.cards_router import router as cards_router
 from app.config import get_settings
 from app.database import Base, SessionLocal, engine, get_db
 from app.logging_utils import get_logger, mask_name, mask_phone
@@ -53,6 +54,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(cards_router)
 
 
 @app.get("/health", response_model=HealthResponse, tags=["system"])
