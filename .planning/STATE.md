@@ -1,9 +1,9 @@
 # Project State
 
 ## Current Position
-Phase: 1 of 6 (Foundation, Login, CI & Deploy)
-Plan: 01-01 complete
-Status: Phase 1 complete — waiting for user verification and go-ahead for Phase 2
+Phase: 3 of 6 (Card Extraction, Review, DB & Sheets)
+Plan: 03-01 complete
+Status: Phase 3 complete — waiting for user verification and go-ahead for Phase 4
 
 ## Accumulated Context
 - U-WIN inner screens (search results, vaccination entry) will be provided by the user tomorrow; dashboard screenshot received (`uwinvaccinator.mohfw.gov.in/dashboard`).

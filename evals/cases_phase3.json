@@ -1,0 +1,17 @@
+[
+  {"id": "E01", "category": "birth_doses", "recorded": ["OPV-0", "Hep B", "BCG"], "expected_missing_birth": []},
+  {"id": "E02", "category": "birth_doses", "recorded": ["OPV-0", "BCG"], "expected_missing_birth": ["Hep B"]},
+  {"id": "E03", "category": "birth_doses", "recorded": ["opv 0", "hepb", "bcg"], "expected_missing_birth": []},
+  {"id": "E04", "category": "birth_doses", "recorded": ["Penta-1", "OPV-1"], "expected_missing_birth": ["OPV-0", "Hep B", "BCG"]},
+  {"id": "E05", "category": "birth_doses", "recorded": ["Hep-B", "BCG"], "expected_missing_birth": ["OPV-0"]},
+  {"id": "E06", "category": "normalization", "recorded": ["  opv-0 ", "HEP B", "bcg"], "expected_missing_birth": []},
+  {"id": "E07", "category": "twins_shared_phone", "recorded": ["OPV-0", "Hep B"], "expected_missing_birth": ["BCG"]},
+  {"id": "E08", "category": "hindi_card_ocr_noise", "recorded": ["OPV-0", "BCG", "Penta-1"], "expected_missing_birth": ["Hep B"]},
+  {"id": "E09", "category": "empty_card", "recorded": [], "expected_missing_birth": ["OPV-0", "Hep B", "BCG"]},
+  {"id": "E10", "category": "partial_6w", "recorded": ["OPV-0", "Hep B", "BCG", "OPV-1", "RVV-1"], "expected_missing_birth": []},
+  {"id": "E11", "category": "search_intent", "message": "search 7004064280", "expected_by": "Mobile", "expected_query": "7004064280"},
+  {"id": "E12", "category": "search_intent", "message": "find Akriti", "expected_by": "Name", "expected_query": "Akriti"},
+  {"id": "E13", "category": "search_intent", "message": "lookup REF1001", "expected_by": "Reference ID", "expected_query": "REF1001"},
+  {"id": "E14", "category": "search_intent", "message": "find patient सीता देवी", "expected_by": "Name", "expected_query": "सीता देवी"},
+  {"id": "E15", "category": "search_intent", "message": "check 9852318809", "expected_by": "Mobile", "expected_query": "9852318809"}
+]
