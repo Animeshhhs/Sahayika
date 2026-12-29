@@ -1,4 +1,5 @@
 import { FormEvent, useState } from "react";
+import AnmCardsPanel from "./AnmCardsPanel";
 
 interface User {
   id: number;
@@ -69,14 +70,7 @@ export default function App() {
         </header>
 
         {user.role === "anm" ? (
-          <section className="card">
-            <h2>ANM Workspace (Phase 1 Placeholder)</h2>
-            <ul>
-              <li>Phase 3: Upload vaccine card photo &amp; review extracted fields</li>
-              <li>Phase 2–4: Chrome extension mascot on Mock U-WIN / U-WIN</li>
-              <li>Phase 5: Agent chat &amp; verification queue</li>
-            </ul>
-          </section>
+          <AnmCardsPanel apiBase={API_BASE} token={token} />
         ) : (
           <section className="card">
             <h2>ASHA Workspace (Phase 1 Placeholder)</h2>
