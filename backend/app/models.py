@@ -76,6 +76,8 @@ class VaccineCard(Base):
     extracted_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
     flagged_fields_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
     sheets_synced: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    uwin_entered: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    uwin_readback_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),

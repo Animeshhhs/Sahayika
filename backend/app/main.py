@@ -20,6 +20,7 @@ from app.config import get_settings
 from app.database import Base, SessionLocal, engine, get_db
 from app.logging_utils import get_logger, mask_name, mask_phone
 from app.models import User, UserRole
+from app.queue_router import router as queue_router
 from app.schemas import (
     AgentResponse,
     ExtensionCommandRequest,
@@ -55,6 +56,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(cards_router)
+app.include_router(queue_router)
 
 
 @app.get("/health", response_model=HealthResponse, tags=["system"])
