@@ -2,12 +2,22 @@ import { FormEvent, useMemo, useState } from "react";
 import {
   FACILITIES,
   FakeBeneficiary,
+  HEALTH_VILLAGES,
   INITIAL_BENEFICIARIES,
+  LGD_VILLAGES,
+  LGD_WARDS,
   SEARCH_BY_OPTIONS,
   SESSION_SITES,
+  VACCINE_CHECKLIST,
 } from "./data";
 
-type Screen = "dashboard" | "session";
+type Screen =
+  | "dashboard"
+  | "session"
+  | "verify"
+  | "vaccinate"
+  | "review"
+  | "success";
 type Tab = "Scheduled" | "Verified" | "Vaccinated" | "Allocate";
 
 export default function App() {
@@ -28,6 +38,21 @@ export default function App() {
     query: string;
   } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  // Active beneficiary being verified / vaccinated
+  const [activeMemberId, setActiveMemberId] = useState<string | null>(null);
+  const [yobInput, setYobInput] = useState("");
+  const [lgdVillage, setLgdVillage] = useState<string>(LGD_VILLAGES[0]);
+  const [healthVillage, setHealthVillage] = useState<string>(HEALTH_VILLAGES[0]);
+  const [lgdWard, setLgdWard] = useState<string>(LGD_WARDS[0]);
+  const [vaccineTab, setVaccineTab] = useState<"Current" | "Previous">("Current");
+  const [selectedVaccines, setSelectedVaccines] = useState<string[]>([]);
+  const [vaccineDate, setVaccineDate] = useState<string>("29/12/2026");
+
+  const activeMember = useMemo(
+    () => beneficiaries.find((b) => b.id === activeMemberId) || null,
+    [beneficiaries, activeMemberId]
+  );
 
   function showToast(msg: string) {
     setToast(msg);
@@ -51,7 +76,56 @@ export default function App() {
     setBeneficiaries((prev) =>
       prev.map((b) => (b.id === id ? { ...b, status: "Scheduled" } : b))
     );
+    setActiveTab("Scheduled");
     showToast("Beneficiary allocated to session");
+  }
+
+  function openVerify(id: string) {
+    setActiveMemberId(id);
+    setYobInput("");
+    setScreen("verify");
+  }
+
+  function handleCompleteVerify(e: FormEvent) {
+    e.preventDefault();
+    if (!activeMemberId) return;
+    setBeneficiaries((prev) =>
+      prev.map((b) =>
+        b.id === activeMemberId ? { ...b, status: "Verified" } : b
+      )
+    );
+    setSelectedVaccines([]);
+    setScreen("vaccinate");
+  }
+
+  function openVaccinate(id: string) {
+    setActiveMemberId(id);
+    setSelectedVaccines([]);
+    setScreen("vaccinate");
+  }
+
+  function toggleVaccine(name: string) {
+    setSelectedVaccines((prev) =>
+      prev.includes(name) ? prev.filter((v) => v !== name) : [...prev, name]
+    );
+  }
+
+  function handleVaccinateMember() {
+    if (!activeMemberId || selectedVaccines.length === 0) return;
+    setBeneficiaries((prev) =>
+      prev.map((b) =>
+        b.id === activeMemberId
+          ? {
+              ...b,
+              status: "Vaccinated",
+              savedVaccines: selectedVaccines,
+              savedDate: vaccineDate,
+            }
+          : b
+      )
+    );
+    setScreen("success");
+    showToast("Vaccinated Successfully");
   }
 
   const filteredList = useMemo(() => {
@@ -91,7 +165,7 @@ export default function App() {
         <div className="top-meta">Bihar | GAYA</div>
       </header>
 
-      {screen === "dashboard" ? (
+      {screen === "dashboard" && (
         <main className="page">
           <div className="grid-2">
             <label>
@@ -133,7 +207,9 @@ export default function App() {
             </button>
           </section>
         </main>
-      ) : (
+      )}
+
+      {screen === "session" && (
         <main className="page">
           <div className="session-header">
             <button
@@ -227,6 +303,26 @@ export default function App() {
                         + Session
                       </button>
                     )}
+                    {b.status === "Scheduled" && (
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        data-uwin="verify-btn"
+                        onClick={() => openVerify(b.id)}
+                      >
+                        Verify
+                      </button>
+                    )}
+                    {b.status === "Verified" && (
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        data-uwin="vaccinate-open-btn"
+                        onClick={() => openVaccinate(b.id)}
+                      >
+                        Vaccinate
+                      </button>
+                    )}
                   </div>
                   <div className="grid-2 small">
                     <div>
@@ -249,6 +345,229 @@ export default function App() {
                 </article>
               ))
             )}
+          </section>
+        </main>
+      )}
+
+      {screen === "verify" && activeMember && (
+        <main className="page">
+          <button
+            type="button"
+            className="btn-link"
+            onClick={() => setScreen("session")}
+          >
+            ← Back to Session
+          </button>
+          <form className="member-card" onSubmit={handleCompleteVerify}>
+            <h2>Member Verification (Manual)</h2>
+            <p className="muted">
+              {activeMember.name} · {activeMember.idProof} ({activeMember.idNumberMasked})
+            </p>
+            <label>
+              Year of Birth
+              <input
+                type="text"
+                data-uwin="verify-yob"
+                placeholder="e.g. 2026"
+                value={yobInput}
+                onChange={(e) => setYobInput(e.target.value)}
+                required
+              />
+            </label>
+            <button
+              type="submit"
+              className="btn-primary full"
+              style={{ marginTop: 14 }}
+              data-uwin="verify-continue"
+            >
+              Continue
+            </button>
+          </form>
+        </main>
+      )}
+
+      {screen === "vaccinate" && activeMember && (
+        <main className="page">
+          <button
+            type="button"
+            className="btn-link"
+            onClick={() => setScreen("session")}
+          >
+            ← Back to Session
+          </button>
+          <section className="member-card" data-uwin="vaccination-screen">
+            <h2>Member Vaccination</h2>
+            <p className="muted">
+              <strong data-uwin="vaccinate-member-name">{activeMember.name}</strong> ·{" "}
+              {activeMember.gender} · DOB: {activeMember.dob}
+            </p>
+
+            <div className="grid-2" style={{ marginTop: 12 }}>
+              <label>
+                LGD Village
+                <select
+                  data-uwin="lgd-village"
+                  value={lgdVillage}
+                  onChange={(e) => setLgdVillage(e.target.value)}
+                >
+                  {LGD_VILLAGES.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Health Village
+                <select
+                  data-uwin="health-village"
+                  value={healthVillage}
+                  onChange={(e) => setHealthVillage(e.target.value)}
+                >
+                  {HEALTH_VILLAGES.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                LGD Ward
+                <select
+                  data-uwin="lgd-ward"
+                  value={lgdWard}
+                  onChange={(e) => setLgdWard(e.target.value)}
+                >
+                  {LGD_WARDS.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Date of Vaccination (dd/mm/yyyy)
+                <input
+                  type="text"
+                  data-uwin="vaccine-date"
+                  value={vaccineDate}
+                  onChange={(e) => setVaccineDate(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <div className="tabs">
+              <button
+                type="button"
+                data-uwin="vtab-current"
+                className={vaccineTab === "Current" ? "tab active" : "tab"}
+                onClick={() => setVaccineTab("Current")}
+              >
+                Current Vaccination
+              </button>
+              <button
+                type="button"
+                data-uwin="vtab-previous"
+                className={vaccineTab === "Previous" ? "tab active" : "tab"}
+                onClick={() => setVaccineTab("Previous")}
+              >
+                Previous Vaccination
+              </button>
+            </div>
+
+            <div className="checklist" data-uwin="vaccine-checklist">
+              {VACCINE_CHECKLIST.map((v) => (
+                <label key={v} className="check-row">
+                  <input
+                    type="checkbox"
+                    data-uwin="vaccine-checkbox"
+                    data-vaccine={v}
+                    checked={selectedVaccines.includes(v)}
+                    onChange={() => toggleVaccine(v)}
+                  />
+                  <span>{v}</span>
+                </label>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className="btn-primary full"
+              data-uwin="save-continue"
+              disabled={selectedVaccines.length === 0}
+              onClick={() => setScreen("review")}
+            >
+              Save &amp; Continue
+            </button>
+          </section>
+        </main>
+      )}
+
+      {screen === "review" && activeMember && (
+        <main className="page">
+          <section className="member-card" data-uwin="review-screen">
+            <h2>REVIEW VACCINATION DETAILS</h2>
+            <p className="muted">
+              Member: <strong>{activeMember.name}</strong> ({activeMember.gender})
+            </p>
+            <ul>
+              {selectedVaccines.map((v) => (
+                <li key={v}>
+                  <strong>{v}</strong> — {vaccineDate}
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="btn-primary full"
+              data-uwin="vaccinate-member-submit"
+              onClick={handleVaccinateMember}
+            >
+              Vaccinate Member
+            </button>
+            <button
+              type="button"
+              className="btn-cancel full"
+              onClick={() => setScreen("vaccinate")}
+            >
+              Reject Member
+            </button>
+          </section>
+        </main>
+      )}
+
+      {screen === "success" && activeMember && (
+        <main className="page">
+          <section className="member-card" data-uwin="vaccinated-success">
+            <h2>Member Vaccinated Successfully</h2>
+            <p>
+              <span className="label">NAME</span>
+              <strong data-uwin="saved-name">{activeMember.name}</strong>
+            </p>
+            <p>
+              <span className="label">DATE OF VACCINATION</span>
+              <strong data-uwin="saved-date">
+                {activeMember.savedDate || vaccineDate}
+              </strong>
+            </p>
+            <div>
+              <span className="label">VACCINE NAME</span>
+              <ul data-uwin="saved-vaccines">
+                {(activeMember.savedVaccines || selectedVaccines).map((v) => (
+                  <li key={v}>{v}</li>
+                ))}
+              </ul>
+            </div>
+            <button
+              type="button"
+              className="btn-primary full"
+              onClick={() => {
+                setActiveTab("Vaccinated");
+                setScreen("session");
+              }}
+            >
+              Back to Session
+            </button>
           </section>
         </main>
       )}

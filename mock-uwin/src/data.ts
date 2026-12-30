@@ -10,7 +10,24 @@ export interface FakeBeneficiary {
   idProof: string;
   idNumberMasked: string;
   status: "Allocate" | "Scheduled" | "Verified" | "Vaccinated";
+  savedVaccines?: string[];
+  savedDate?: string;
 }
+
+export const VACCINE_CHECKLIST = [
+  "Bacillus Calmette Guerin (BCG)",
+  "Oral Polio Vaccine(OPV) - 0",
+  "Hep B",
+  "OPV-1",
+  "RVV-1",
+  "fIPV-1",
+  "PCV-1",
+  "Penta-1",
+] as const;
+
+export const LGD_VILLAGES = ["Akauna", "Dhibri", "Konch"] as const;
+export const HEALTH_VILLAGES = ["Akauna HSC", "Dhibri HSC", "Konch PHC"] as const;
+export const LGD_WARDS = ["Ward 1", "Ward 2", "Ward 3"] as const;
 
 export const FACILITIES = ["CHC konch", "aurangabad PHC"] as const;
 
