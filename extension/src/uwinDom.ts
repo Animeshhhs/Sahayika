@@ -4,6 +4,25 @@ export interface MatchedBeneficiary {
   type: string;
 }
 
+export interface SavedReadback {
+  savedName: string;
+  savedDate: string;
+  savedVaccines: string[];
+}
+
+const VACCINE_LABEL_MAP: Record<string, string> = {
+  bcg: "Bacillus Calmette Guerin (BCG)",
+  "opv-0": "Oral Polio Vaccine(OPV) - 0",
+  "opv 0": "Oral Polio Vaccine(OPV) - 0",
+  "hep b": "Hep B",
+  hepb: "Hep B",
+  "opv-1": "OPV-1",
+  "rvv-1": "RVV-1",
+  "fipv-1": "fIPV-1",
+  "pcv-1": "PCV-1",
+  "penta-1": "Penta-1",
+};
+
 function setReactInputValue(
   el: HTMLInputElement | HTMLSelectElement,
   value: string
@@ -68,4 +87,87 @@ export async function runUwinSearch(
     type:
       card.querySelector('[data-uwin="member-type"]')?.textContent?.trim() || "",
   }));
+}
+
+export function allocateMemberByName(name: string): boolean {
+  const cards = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-uwin="member-card"]')
+  );
+  for (const card of cards) {
+    const cardName = card
+      .querySelector('[data-uwin="member-name"]')
+      ?.textContent?.trim();
+    if (cardName && cardName.toLowerCase() === name.toLowerCase()) {
+      const btn = card.querySelector<HTMLButtonElement>(
+        '[data-uwin="allocate-btn"]'
+      );
+      if (btn) {
+        btn.click();
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+export function fillVaccinationForm(
+  vaccines: string[],
+  dateGiven: string
+): string[] {
+  const screen = document.querySelector('[data-uwin="vaccination-screen"]');
+  if (!screen) {
+    throw new Error(
+      "Open the Member Vaccination screen first (Allocate -> Verify -> Vaccinate)."
+    );
+  }
+
+  if (dateGiven.trim()) {
+    const dateInput = document.querySelector<HTMLInputElement>(
+      '[data-uwin="vaccine-date"]'
+    );
+    if (dateInput) {
+      setReactInputValue(dateInput, dateGiven.trim());
+    }
+  }
+
+  const wantedLabels = new Set(
+    vaccines.map((v) => VACCINE_LABEL_MAP[v.trim().toLowerCase()] || v.trim())
+  );
+  const checkboxes = Array.from(
+    document.querySelectorAll<HTMLInputElement>('[data-uwin="vaccine-checkbox"]')
+  );
+
+  const checked: string[] = [];
+  for (const box of checkboxes) {
+    const label = box.dataset.vaccine || "";
+    const shouldCheck = wantedLabels.has(label);
+    if (shouldCheck && !box.checked) {
+      box.click();
+    }
+    if (shouldCheck) {
+      checked.push(label);
+    }
+  }
+  // Guardrail: NEVER click Save & Continue or Vaccinate Member automatically.
+  return checked;
+}
+
+export function readBackSavedRecord(): SavedReadback {
+  const box = document.querySelector('[data-uwin="vaccinated-success"]');
+  if (!box) {
+    throw new Error(
+      "Confirmation screen not visible yet. Press 'Vaccinate Member' first."
+    );
+  }
+  const savedName =
+    box.querySelector('[data-uwin="saved-name"]')?.textContent?.trim() || "";
+  const savedDate =
+    box.querySelector('[data-uwin="saved-date"]')?.textContent?.trim() || "";
+  const savedVaccines = Array.from(
+    box.querySelectorAll('[data-uwin="saved-vaccines"] li')
+  )
+    .map((li) => li.textContent?.trim() || "")
+    .filter(Boolean);
+
+  return { savedName, savedDate, savedVaccines };
 }
